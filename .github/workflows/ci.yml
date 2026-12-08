@@ -1,0 +1,25 @@
+on: push
+jobs: 
+    test_html:
+      runs-on: ubuntu-latest
+      steps:
+        - echo "A"
+
+    test_js:
+      runs-on: ubuntu-latest
+      steps:
+        - echo "A"
+
+    build:
+      runs-on: ubuntu-latest
+      steps:
+        - echo "A"
+
+    deploy:
+      runs-on: ubuntu-latest
+      steps:
+        - echo "A"
+      
+      
+    
+    
