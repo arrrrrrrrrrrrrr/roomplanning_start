@@ -6,15 +6,16 @@ on:
 
 jobs:
   # ---------- stage: test ----------
-  test_html:
+   test_html:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: curl -s -H "Content-Type: text/html" \
-          --data-binary @room_planning.html \
-          "https://validator.w3.org/nu/?out=json" > result.json
-          grep -q '"type":"error"' result.json && exit 1
-        
+      - uses: actions/checkout@v7
+      - name: Validate HTML with W3C validator
+        run: |
+          curl -s -H "Content-Type: text/html; charset=utf-8" \
+            --data-binary @room_planning.html \
+            "https://validator.w3.org/nu/?out=json" \
+            | (! grep -q '"type":"error"')
   test_js:
     runs-on: ubuntu-latest
     steps:
