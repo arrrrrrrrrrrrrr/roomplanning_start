@@ -1,25 +1,42 @@
-on: push
-jobs: 
-    test_html:
-      runs-on: ubuntu-latest
-      steps:
-        - echo "A"
+name: CI
 
-    test_js:
-      runs-on: ubuntu-latest
-      steps:
-        - echo "A"
+on:
+  push:
+  pull_request:
 
-    build:
-      runs-on: ubuntu-latest
-      steps:
-        - echo "A"
+jobs:
+  # ---------- stage: test ----------
+  test_html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate HTML with W3C validator
+        run: |
+          curl -s -H "Content-Type: text/html; charset=utf-8" \
+            --data-binary @room_planning.html \
+            "https://validator.w3.org/nu/?out=json" \
+            | (! grep -q '"type":"error"')
 
-    deploy:
-      runs-on: ubuntu-latest
-      steps:
-        - echo "A"
-      
-      
-    
-    
+  test_js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check JavaScript syntax with minifier
+        run: |
+          curl -s -X POST --data-urlencode 'input@script.js' \
+            https://www.toptal.com/developers/javascript-minifier/api/raw \
+            | (! grep -q '"errors"')
+
+  # ---------- stage: build ----------
+  build:
+    runs-on: ubuntu-latest
+    needs: [test_html,test_js]
+    steps:
+      - run: echo "deploy"
+
+  # ---------- stage: deploy ----------
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - run: echo "deploy"
